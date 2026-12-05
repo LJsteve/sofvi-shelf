@@ -1,0 +1,306 @@
+openapi: 3.0.3
+info:
+  title: sofvi-shelf API
+  description: ソフビ（ソフトビニールフィギュア）のコレクションを管理するAPI。
+  version: 0.1.0
+
+servers:
+  - url: http://localhost:8080
+    description: ローカル開発
+
+# 認証は今後の予定。現時点では全APIが認証なし。
+security: []
+
+tags:
+  - name: items
+    description: コレクションアイテム
+
+paths:
+  /items:
+    get:
+      tags: [items]
+      operationId: listItems
+      summary: アイテム一覧を取得する
+      description: 状態・作家/メーカーで絞り込み、ページングして返す。並び順は登録の新しい順。
+      parameters:
+        - name: status
+          in: query
+          description: 状態で絞り込む
+          schema:
+            $ref: "#/components/schemas/ItemStatus"
+        - name: maker
+          in: query
+          description: 作家/メーカーで絞り込む（完全一致）
+          schema:
+            type: string
+            maxLength: 100
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: アイテム一覧
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemPage"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [items]
+      operationId: createItem
+      summary: アイテムを登録する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: 登録したアイテム
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /items/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    get:
+      tags: [items]
+      operationId: getItem
+      summary: アイテムを1件取得する
+      responses:
+        "200":
+          description: アイテム
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [items]
+      operationId: updateItem
+      summary: アイテムを更新する
+      description: 全項目を置き換える（部分更新ではない）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "200":
+          description: 更新後のアイテム
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [items]
+      operationId: deleteItem
+      summary: アイテムを削除する
+      responses:
+        "204":
+          description: 削除した
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      description: アイテムID
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    Page:
+      name: page
+      in: query
+      description: ページ番号（1始まり）
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Size:
+      name: size
+      in: query
+      description: 1ページあたりの件数
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    ItemStatus:
+      type: string
+      description: 状態（所持／予約中／欲しい）
+      enum: [OWNED, RESERVED, WANTED]
+      example: OWNED
+
+    ItemInput:
+      type: object
+      description: 登録・更新時のリクエスト
+      required: [name, status]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: サンプル怪獣
+        maker:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: 作家/メーカー
+          example: サンプル工房
+        series:
+          type: string
+          nullable: true
+          maxLength: 100
+          example: 第1弾
+        color:
+          type: string
+          nullable: true
+          maxLength: 50
+          example: 蓄光グリーン
+        purchasePrice:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: 購入価格（円）
+          example: 8800
+        purchaseDate:
+          type: string
+          format: date
+          nullable: true
+          description: 購入日
+          example: "2026-01-15"
+        status:
+          $ref: "#/components/schemas/ItemStatus"
+        memo:
+          type: string
+          nullable: true
+          maxLength: 1000
+          example: 箱に少し傷あり
+
+    Item:
+      allOf:
+        - $ref: "#/components/schemas/ItemInput"
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            id:
+              type: integer
+              format: int64
+              example: 1
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    ItemPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    ErrorResponse:
+      type: object
+      description: 共通エラーレスポンス
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: エラー種別
+          enum: [VALIDATION_ERROR, NOT_FOUND, INTERNAL_ERROR]
+        message:
+          type: string
+          description: 人が読むためのメッセージ
+        details:
+          type: array
+          description: 入力エラーの詳細（VALIDATION_ERROR のときのみ）
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+
+    ErrorDetail:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: name
+        message:
+          type: string
+          example: 1文字以上100文字以内で入力してください
+
+  responses:
+    ValidationError:
+      description: 入力エラー
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: VALIDATION_ERROR
+            message: 入力内容に誤りがあります
+            details:
+              - field: name
+                message: 1文字以上100文字以内で入力してください
+    NotFound:
+      description: アイテムが存在しない
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: NOT_FOUND
+            message: アイテムが見つかりません
+    InternalError:
+      description: サーバー内部エラー
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            code: INTERNAL_ERROR
+            message: サーバーでエラーが発生しました
