@@ -2,5 +2,12 @@ ktor:
   application:
     modules:
       - com.sofvishelf.ApplicationKt.module
+      - com.sofvishelf.DatabaseModuleKt.databaseModule
   deployment:
     port: 8080
+
+# 環境変数で上書きできる。既定値は docker-compose.yml のPostgreSQLに合わせたローカル開発用。
+db:
+  url: "$DB_URL:jdbc:postgresql://localhost:5432/sofvishelf"
+  user: "$DB_USER:sofvishelf"
+  password: "$DB_PASSWORD:change-me-locally"
