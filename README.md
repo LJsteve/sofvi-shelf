@@ -1,8 +1,6 @@
 # sofvi-shelf
 
-<!-- CI（.github/workflows/ci.yml）を追加したら、次のバッジを有効にする
-[![CI](https://github.com/LJsteve/sofvi-shelf/actions/workflows/ci.yml/badge.svg)](https://github.com/LJsteve/sofvi-shelf/actions/workflows/ci.yml)
--->
+[![Backend CI](https://github.com/LJsteve/sofvi-shelf/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/LJsteve/sofvi-shelf/actions/workflows/backend-ci.yml)
 
 ソフビ（ソフトビニールフィギュア）のコレクションを管理するWebアプリです。
 
@@ -29,7 +27,8 @@ sofvi-shelf/
 ├── backend/    # Kotlin + Ktor（API）
 ├── frontend/   # Nuxt + TypeScript（画面）※未着手（空のディレクトリ）
 ├── docker-compose.yml
-└── .env.example
+├── .env.example
+└── .github/workflows/   # CI（GitHub Actions）
 ```
 
 ## 技術スタック
@@ -85,12 +84,13 @@ cd backend
 ## 開発の進め方
 - **トランクベース開発**：`main` を常にリリース可能な状態に保ち、短命ブランチ（1日以内）からPRでマージ
 - **squash merge**：1PR＝`main` の1コミット。PRタイトルは Conventional Commits 形式
+- **CI**：push（`main`）とPRごとに、バックエンドのビルド・テスト・静的解析を GitHub Actions で実行
 
 ## 今後の予定
 - [ ] コレクションアイテムのCRUD API（入力チェック、共通エラーレスポンス、仕様どおりのレスポンスのテスト）
 - [ ] 一覧の絞り込み（状態・作家）とページング
 - [ ] API・DBの統合テスト、サービス層の単体テスト（MockK）
-- [ ] GitHub Actions（push / PR でビルド・テスト・静的解析）とCIバッジ
+- [ ] フロントエンドのCI（lint・型チェック・テスト）
 - [ ] 画面（Nuxt + TypeScript、Pinia）：一覧・登録・編集・削除
 - [ ] フロントの型を openapi-typescript で自動生成
 - [ ] `docker compose up` だけでAPI・画面・DBが起動する構成
