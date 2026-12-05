@@ -1,0 +1,101 @@
+# sofvi-shelf
+
+<!-- CI（.github/workflows/ci.yml）を追加したら、次のバッジを有効にする
+[![CI](https://github.com/LJsteve/sofvi-shelf/actions/workflows/ci.yml/badge.svg)](https://github.com/LJsteve/sofvi-shelf/actions/workflows/ci.yml)
+-->
+
+ソフビ（ソフトビニールフィギュア）のコレクションを管理するWebアプリです。
+
+> 開発中です。現時点で実装済みなのは、API仕様、バックエンドの土台（Ktor）、DBスキーマ（`items` テーブル）です。実装の進み具合は「今後の予定」を参照してください。
+
+## 作った理由
+ソフビは作家・シリーズ・カラーの組み合わせが多く、手持ちや予約中のものを把握しづらいため、自分用の管理ツールとして作りました。
+あわせて、業務では触れる機会の少ない技術（Ktor、Nuxt、スキーマファースト開発）を、設計からテスト・CI/CDまで一通り実践することを目的にしています。
+
+## 構成
+
+```mermaid
+flowchart LR
+    User[ブラウザ] --> Front[frontend<br/>Nuxt + TypeScript]
+    Front -->|REST API| Back[backend<br/>Kotlin + Ktor]
+    Back --> DB[(PostgreSQL)]
+    Spec[openapi/openapi.yaml] -.型生成.-> Front
+    Spec -.仕様テスト.-> Back
+```
+
+```
+sofvi-shelf/
+├── openapi/    # API仕様（openapi.yaml）
+├── backend/    # Kotlin + Ktor（API）
+├── frontend/   # Nuxt + TypeScript（画面）※未着手（空のディレクトリ）
+├── docker-compose.yml
+└── .env.example
+```
+
+## 技術スタック
+| 領域 | 技術 |
+|---|---|
+| バックエンド | Kotlin, Ktor, Exposed, Koin, kotlinx.serialization, Flyway, HikariCP |
+| DB | PostgreSQL |
+| テスト | Kotest, Testcontainers, Ktor testApplication |
+| 静的解析 | ktlint, detekt |
+| ビルド | Gradle（Kotlin DSL + Version Catalog） |
+| 環境 | Docker Compose |
+
+## 技術選定の理由
+- **Ktor**：業務ではSpring Bootを使っているため、あえてKotlinネイティブでコルーチン前提のフレームワークを選び、DIやレイヤー構成を自分で組み立てる経験を積むため。
+- **スキーマファースト（OpenAPI）**：API仕様を `openapi.yaml` に一本化し、フロントの型を自動生成することで、画面とAPIの型ずれをなくすため。
+- **Testcontainers**：本番と同じPostgreSQLを使って統合テストを行い、H2などとの挙動差によるバグを防ぐため。
+- **Nuxt**：ルーティングやデータ取得の仕組みが揃っており、少ないコードで画面を作れるため。
+
+## ローカルでの起動方法
+必要なもの：Docker / Docker Compose、JDK 25（バックエンドの実行・テスト用）
+
+```bash
+cp .env.example .env
+docker compose up -d db
+```
+
+PostgreSQL が `localhost:5432` で起動します（接続情報は `.env` で変更できます）。
+
+```bash
+cd backend
+./gradlew run
+```
+
+API が `http://localhost:8080` で起動し、起動時にDBマイグレーション（Flyway）が適用されます。動作確認：
+
+```bash
+curl http://localhost:8080/health
+```
+
+バックエンドの接続先は環境変数 `DB_URL` / `DB_USER` / `DB_PASSWORD` で変更できます。未設定の場合は `docker-compose.yml` の既定値に接続します。
+
+## API
+API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。コレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を定義していますが、**実装はこれからです**。実装でき次第、一覧をここに載せます。
+
+## テスト
+```bash
+cd backend
+./gradlew build
+```
+
+ビルド・テスト・静的解析（ktlint、detekt）をまとめて実行します。DBを使うテストは Testcontainers でPostgreSQLを起動するため、Docker が起動している必要があります。
+
+## 開発の進め方
+- **トランクベース開発**：`main` を常にリリース可能な状態に保ち、短命ブランチ（1日以内）からPRでマージ
+- **squash merge**：1PR＝`main` の1コミット。PRタイトルは Conventional Commits 形式
+
+## 今後の予定
+- [ ] コレクションアイテムのCRUD API（入力チェック、共通エラーレスポンス、仕様どおりのレスポンスのテスト）
+- [ ] 一覧の絞り込み（状態・作家）とページング
+- [ ] API・DBの統合テスト、サービス層の単体テスト（MockK）
+- [ ] GitHub Actions（push / PR でビルド・テスト・静的解析）とCIバッジ
+- [ ] 画面（Nuxt + TypeScript、Pinia）：一覧・登録・編集・削除
+- [ ] フロントの型を openapi-typescript で自動生成
+- [ ] `docker compose up` だけでAPI・画面・DBが起動する構成
+- [ ] LICENSE
+- [ ] TerraformによるAWS環境の構築
+- [ ] 認証（ログイン）
+- [ ] 画像アップロード（S3）
+- [ ] Androidクライアント（Kotlin / Jetpack Compose）
