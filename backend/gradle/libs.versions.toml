@@ -10,6 +10,7 @@ hikari = "7.1.0"
 koin = "4.2.2"
 testcontainers = "2.0.5"
 kotest = "6.2.7"
+mockk = "1.14.13"
 ktlint-plugin = "14.2.0"
 detekt = "2.0.0-alpha.7"
 
@@ -33,7 +34,8 @@ koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
 koin-logger-slf4j = { module = "io.insert-koin:koin-logger-slf4j", version.ref = "koin" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
 kotest-runner-junit5 ={ module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
-kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+kotest-assertions-core ={ module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
