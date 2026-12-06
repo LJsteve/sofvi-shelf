@@ -36,7 +36,7 @@ sofvi-shelf/
 |---|---|
 | バックエンド | Kotlin, Ktor, Exposed, Koin, kotlinx.serialization, Flyway, HikariCP |
 | DB | PostgreSQL |
-| テスト | Kotest, Testcontainers, Ktor testApplication |
+| テスト | Kotest, MockK, Testcontainers, Ktor testApplication |
 | 静的解析 | ktlint, detekt |
 | ビルド | Gradle（Kotlin DSL + Version Catalog） |
 | 環境 | Docker Compose |
@@ -71,7 +71,19 @@ curl http://localhost:8080/health
 バックエンドの接続先は環境変数 `DB_URL` / `DB_USER` / `DB_PASSWORD` で変更できます。未設定の場合は `docker-compose.yml` の既定値に接続します。
 
 ## API
-API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。コレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を定義していますが、**実装はこれからです**。実装でき次第、一覧をここに載せます。
+API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。仕様にはコレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を定義していて、実装済みのものから順に下の表へ載せています。
+
+| メソッド | パス | 内容 | 状況 |
+|---|---|---|---|
+| POST | `/items` | アイテム登録（`201` で登録内容を返す） | 実装済み（入力チェックと共通エラーレスポンスは未実装） |
+
+```bash
+curl -X POST http://localhost:8080/items \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Sample Kaiju", "status": "OWNED"}'
+```
+
+`GET /items`、`GET /items/{id}`、`PUT /items/{id}`、`DELETE /items/{id}` は仕様のみで、実装はこれからです。
 
 ## テスト
 ```bash
@@ -87,9 +99,9 @@ cd backend
 - **CI**：push（`main`）とPRごとに、バックエンドのビルド・テスト・静的解析を GitHub Actions で実行
 
 ## 今後の予定
-- [ ] コレクションアイテムのCRUD API（入力チェック、共通エラーレスポンス、仕様どおりのレスポンスのテスト）
-- [ ] 一覧の絞り込み（状態・作家）とページング
-- [ ] API・DBの統合テスト、サービス層の単体テスト（MockK）
+- [ ] アイテムの取得（1件・一覧の絞り込みとページング）、更新、削除API
+- [ ] 入力チェックと共通エラーレスポンス
+- [ ] 仕様（openapi.yaml）どおりのレスポンスであることを確認するテスト
 - [ ] フロントエンドのCI（lint・型チェック・テスト）
 - [ ] 画面（Nuxt + TypeScript、Pinia）：一覧・登録・編集・削除
 - [ ] フロントの型を openapi-typescript で自動生成
