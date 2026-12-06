@@ -1,6 +1,8 @@
 package com.sofvishelf.service
 
 import com.sofvishelf.model.Item
+import com.sofvishelf.model.ItemPage
+import com.sofvishelf.model.ItemQuery
 import com.sofvishelf.model.ItemStatus
 import com.sofvishelf.model.NewItem
 import com.sofvishelf.repository.ItemRepository
@@ -47,5 +49,21 @@ class ItemServiceTest :
             service.create(newItem) shouldBe saved
 
             coVerify(exactly = 1) { repository.create(newItem) }
+        }
+
+        test("find は存在しないIDなら null を返す") {
+            coEvery { repository.findById(999) } returns null
+
+            service.find(999) shouldBe null
+        }
+
+        test("list は条件をリポジトリに渡し、結果を返す") {
+            val query = ItemQuery(status = ItemStatus.WANTED, maker = "サンプル工房", page = 2, size = 10)
+            val page = ItemPage(items = emptyList(), page = 2, size = 10, totalItems = 11)
+            coEvery { repository.findPage(query) } returns page
+
+            service.list(query) shouldBe page
+            page.totalPages shouldBe 2
+            query.offset shouldBe 10L
         }
     })
