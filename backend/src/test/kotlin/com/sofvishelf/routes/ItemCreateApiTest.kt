@@ -1,8 +1,6 @@
 package com.sofvishelf.routes
 
-import com.sofvishelf.databaseModule
 import com.sofvishelf.db.ItemsTable
-import com.sofvishelf.module
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldMatch
@@ -12,8 +10,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.config.MapApplicationConfig
-import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -34,24 +30,9 @@ class ItemCreateApiTest :
         beforeSpec { postgres.start() }
         afterSpec { postgres.stop() }
 
-        fun ApplicationTestBuilder.setUpApp() {
-            environment {
-                config =
-                    MapApplicationConfig(
-                        "db.url" to postgres.jdbcUrl,
-                        "db.user" to postgres.username,
-                        "db.password" to postgres.password,
-                    )
-            }
-            application {
-                module()
-                databaseModule()
-            }
-        }
-
         test("POST /items は 201 で登録したアイテムを返し、DBに保存する") {
             testApplication {
-                setUpApp()
+                setUpApp(postgres)
 
                 val response =
                     client.post("/items") {
@@ -101,7 +82,7 @@ class ItemCreateApiTest :
 
         test("必須項目だけでも登録でき、任意項目は null で返る") {
             testApplication {
-                setUpApp()
+                setUpApp(postgres)
 
                 val response =
                     client.post("/items") {
