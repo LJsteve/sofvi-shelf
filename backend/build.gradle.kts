@@ -43,6 +43,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.mockk)
 }
 
 tasks.test {

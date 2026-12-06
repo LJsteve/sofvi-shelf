@@ -1,6 +1,7 @@
 package com.sofvishelf.db
 
 import org.jetbrains.exposed.v1.core.dao.id.LongIdTable
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.javatime.date
 import org.jetbrains.exposed.v1.javatime.timestamp
 
@@ -14,6 +15,6 @@ object ItemsTable : LongIdTable("items") {
     val purchaseDate = date("purchase_date").nullable()
     val status = varchar("status", length = 20)
     val memo = varchar("memo", length = 1000).nullable()
-    val createdAt = timestamp("created_at")
-    val updatedAt = timestamp("updated_at")
+    val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
+    val updatedAt = timestamp("updated_at").defaultExpression(CurrentTimestamp)
 }

@@ -1,5 +1,6 @@
 package com.sofvishelf
 
+import com.sofvishelf.routes.itemRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -17,5 +18,6 @@ fun Application.module() {
         get("/health") {
             call.respond(HealthResponse(status = "ok"))
         }
+        itemRoutes()
     }
 }
