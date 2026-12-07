@@ -4,7 +4,7 @@
 
 ソフビ（ソフトビニールフィギュア）のコレクションを管理するWebアプリです。
 
-> 開発中です。現時点で実装済みなのは、API仕様、バックエンドの土台（Ktor）、DBスキーマ（`items` テーブル）です。実装の進み具合は「今後の予定」を参照してください。
+> 開発中です。現時点で実装済みなのは、API仕様、アイテムのCRUD API（入力チェックは未実装）、バックエンドのCIです。残りは「今後の予定」を参照してください。
 
 ## 作った理由
 ソフビは作家・シリーズ・カラーの組み合わせが多く、手持ちや予約中のものを把握しづらいため、自分用の管理ツールとして作りました。
@@ -71,13 +71,15 @@ curl http://localhost:8080/health
 バックエンドの接続先は環境変数 `DB_URL` / `DB_USER` / `DB_PASSWORD` で変更できます。未設定の場合は `docker-compose.yml` の既定値に接続します。
 
 ## API
-API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。仕様にはコレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を定義していて、実装済みのものから順に下の表へ載せています。
+API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。コレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を実装しています。
 
 | メソッド | パス | 内容 | 状況 |
 |---|---|---|---|
 | GET | `/items` | 一覧取得（`status`・`maker` で絞り込み、`page`・`size` でページング。登録の新しい順） | 実装済み |
 | GET | `/items/{id}` | 1件取得（存在しなければ `404`） | 実装済み |
 | POST | `/items` | アイテム登録（`201` で登録内容を返す） | 実装済み（入力チェックは未実装） |
+| PUT | `/items/{id}` | 更新（全項目の置き換え。存在しなければ `404`） | 実装済み（入力チェックは未実装） |
+| DELETE | `/items/{id}` | 削除（`204`。存在しなければ `404`） | 実装済み |
 
 ```bash
 curl -X POST http://localhost:8080/items \
@@ -88,9 +90,11 @@ curl -X POST http://localhost:8080/items \
 ```bash
 curl "http://localhost:8080/items?status=OWNED&page=1&size=20"
 curl http://localhost:8080/items/1
+curl -X PUT http://localhost:8080/items/1 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Sample Kaiju", "status": "RESERVED"}'
+curl -X DELETE http://localhost:8080/items/1
 ```
-
-`PUT /items/{id}`、`DELETE /items/{id}` は仕様のみで、実装はこれからです。
 
 ## テスト
 ```bash
@@ -106,7 +110,6 @@ cd backend
 - **CI**：push（`main`）とPRごとに、バックエンドのビルド・テスト・静的解析を GitHub Actions で実行
 
 ## 今後の予定
-- [ ] アイテムの更新、削除API
 - [ ] 入力チェックと共通エラーレスポンス
 - [ ] 仕様（openapi.yaml）どおりのレスポンスであることを確認するテスト
 - [ ] フロントエンドのCI（lint・型チェック・テスト）
