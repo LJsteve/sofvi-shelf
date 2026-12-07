@@ -75,7 +75,9 @@ API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。仕�
 
 | メソッド | パス | 内容 | 状況 |
 |---|---|---|---|
-| POST | `/items` | アイテム登録（`201` で登録内容を返す） | 実装済み（入力チェックと共通エラーレスポンスは未実装） |
+| GET | `/items` | 一覧取得（`status`・`maker` で絞り込み、`page`・`size` でページング。登録の新しい順） | 実装済み |
+| GET | `/items/{id}` | 1件取得（存在しなければ `404`） | 実装済み |
+| POST | `/items` | アイテム登録（`201` で登録内容を返す） | 実装済み（入力チェックは未実装） |
 
 ```bash
 curl -X POST http://localhost:8080/items \
@@ -83,7 +85,12 @@ curl -X POST http://localhost:8080/items \
   -d '{"name": "Sample Kaiju", "status": "OWNED"}'
 ```
 
-`GET /items`、`GET /items/{id}`、`PUT /items/{id}`、`DELETE /items/{id}` は仕様のみで、実装はこれからです。
+```bash
+curl "http://localhost:8080/items?status=OWNED&page=1&size=20"
+curl http://localhost:8080/items/1
+```
+
+`PUT /items/{id}`、`DELETE /items/{id}` は仕様のみで、実装はこれからです。
 
 ## テスト
 ```bash
@@ -99,7 +106,7 @@ cd backend
 - **CI**：push（`main`）とPRごとに、バックエンドのビルド・テスト・静的解析を GitHub Actions で実行
 
 ## 今後の予定
-- [ ] アイテムの取得（1件・一覧の絞り込みとページング）、更新、削除API
+- [ ] アイテムの更新、削除API
 - [ ] 入力チェックと共通エラーレスポンス
 - [ ] 仕様（openapi.yaml）どおりのレスポンスであることを確認するテスト
 - [ ] フロントエンドのCI（lint・型チェック・テスト）
