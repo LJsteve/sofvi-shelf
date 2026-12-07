@@ -15,4 +15,13 @@ class ItemService(
     suspend fun find(id: Long): Item? = repository.findById(id)
 
     suspend fun list(query: ItemQuery): ItemPage = repository.findPage(query)
+
+    /** 存在しない場合は null。 */
+    suspend fun update(
+        id: Long,
+        newItem: NewItem,
+    ): Item? = repository.update(id, newItem)
+
+    /** 存在しない場合は false。 */
+    suspend fun delete(id: Long): Boolean = repository.delete(id)
 }

@@ -11,39 +11,41 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.andWhere
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 class ExposedItemRepository(
     private val database: Database,
 ) : ItemRepository {
     override suspend fun create(newItem: NewItem): Item =
         dbQuery {
-            val inserted =
-                ItemsTable.insert {
-                    it[name] = newItem.name
-                    it[maker] = newItem.maker
-                    it[series] = newItem.series
-                    it[color] = newItem.color
-                    it[purchasePrice] = newItem.purchasePrice
-                    it[purchaseDate] = newItem.purchaseDate
-                    it[status] = newItem.status.name
-                    it[memo] = newItem.memo
-                }
+            val inserted = ItemsTable.insert { it.setValues(newItem) }
             inserted.resultedValues!!.single().toItem()
         }
 
-    override suspend fun findById(id: Long): Item? =
+    override suspend fun findById(id: Long): Item? = dbQuery { selectById(id) }
+
+    override suspend fun update(
+        id: Long,
+        newItem: NewItem,
+    ): Item? =
         dbQuery {
-            ItemsTable
-                .selectAll()
-                .where { ItemsTable.id eq id }
-                .singleOrNull()
-                ?.toItem()
+            val updatedCount =
+                ItemsTable.update({ ItemsTable.id eq id }) {
+                    it.setValues(newItem)
+                    it[updatedAt] = CurrentTimestamp
+                }
+            if (updatedCount == 0) null else selectById(id)
         }
+
+    override suspend fun delete(id: Long): Boolean = dbQuery { ItemsTable.deleteWhere { ItemsTable.id eq id } > 0 }
 
     override suspend fun findPage(query: ItemQuery): ItemPage =
         dbQuery {
@@ -68,6 +70,25 @@ class ExposedItemRepository(
         withContext(Dispatchers.IO) {
             transaction(database) { block() }
         }
+
+    private fun selectById(id: Long): Item? =
+        ItemsTable
+            .selectAll()
+            .where { ItemsTable.id eq id }
+            .singleOrNull()
+            ?.toItem()
+
+    // 登録と更新で同じ項目を書き込む
+    private fun UpdateBuilder<*>.setValues(newItem: NewItem) {
+        this[ItemsTable.name] = newItem.name
+        this[ItemsTable.maker] = newItem.maker
+        this[ItemsTable.series] = newItem.series
+        this[ItemsTable.color] = newItem.color
+        this[ItemsTable.purchasePrice] = newItem.purchasePrice
+        this[ItemsTable.purchaseDate] = newItem.purchaseDate
+        this[ItemsTable.status] = newItem.status.name
+        this[ItemsTable.memo] = newItem.memo
+    }
 
     private fun ResultRow.toItem() =
         Item(
