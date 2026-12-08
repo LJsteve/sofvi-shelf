@@ -12,4 +12,13 @@ interface ItemRepository {
 
     /** 条件に合うアイテムを、登録の新しい順で返す。 */
     suspend fun findPage(query: ItemQuery): ItemPage
+
+    /** 全項目を置き換える。存在しない場合は null。 */
+    suspend fun update(
+        id: Long,
+        newItem: NewItem,
+    ): Item?
+
+    /** 削除できた場合は true、存在しない場合は false。 */
+    suspend fun delete(id: Long): Boolean
 }

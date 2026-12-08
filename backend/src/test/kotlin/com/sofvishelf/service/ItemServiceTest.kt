@@ -51,6 +51,15 @@ class ItemServiceTest :
             coVerify(exactly = 1) { repository.create(newItem) }
         }
 
+        test("update と delete は存在しないIDなら null と false を返す") {
+            val newItem = NewItem("名前", null, null, null, null, null, ItemStatus.OWNED, null)
+            coEvery { repository.update(999, newItem) } returns null
+            coEvery { repository.delete(999) } returns false
+
+            service.update(999, newItem) shouldBe null
+            service.delete(999) shouldBe false
+        }
+
         test("find は存在しないIDなら null を返す") {
             coEvery { repository.findById(999) } returns null
 
