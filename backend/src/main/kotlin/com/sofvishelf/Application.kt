@@ -1,5 +1,6 @@
 package com.sofvishelf
 
+import com.sofvishelf.routes.installErrorHandling
 import com.sofvishelf.routes.itemRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -13,6 +14,8 @@ fun Application.module() {
     install(ContentNegotiation) {
         json()
     }
+
+    installErrorHandling()
 
     routing {
         get("/health") {
