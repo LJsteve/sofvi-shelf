@@ -168,6 +168,8 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+          pattern: '\S'
+          description: 空白だけの名前は不可
           example: サンプル怪獣
         maker:
           type: string

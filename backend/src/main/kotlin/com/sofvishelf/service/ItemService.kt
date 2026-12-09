@@ -9,7 +9,10 @@ import com.sofvishelf.repository.ItemRepository
 class ItemService(
     private val repository: ItemRepository,
 ) {
-    suspend fun create(newItem: NewItem): Item = repository.create(newItem)
+    suspend fun create(newItem: NewItem): Item {
+        ItemValidator.validate(newItem)
+        return repository.create(newItem)
+    }
 
     /** 存在しない場合は null。 */
     suspend fun find(id: Long): Item? = repository.findById(id)
@@ -20,7 +23,10 @@ class ItemService(
     suspend fun update(
         id: Long,
         newItem: NewItem,
-    ): Item? = repository.update(id, newItem)
+    ): Item? {
+        ItemValidator.validate(newItem)
+        return repository.update(id, newItem)
+    }
 
     /** 存在しない場合は false。 */
     suspend fun delete(id: Long): Boolean = repository.delete(id)
