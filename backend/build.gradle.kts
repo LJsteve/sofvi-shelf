@@ -45,10 +45,13 @@ dependencies {
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.mockk)
+    testImplementation(libs.swagger.request.validator)
 }
 
 tasks.test {
     useJUnitPlatform()
+    // API仕様を変えたら、仕様どおりの応答かを確認するテストを再実行する
+    inputs.file(rootProject.file("../openapi/openapi.yaml"))
 }
 
 detekt {

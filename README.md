@@ -36,7 +36,7 @@ sofvi-shelf/
 |---|---|
 | バックエンド | Kotlin, Ktor, Exposed, Koin, kotlinx.serialization, Flyway, HikariCP |
 | DB | PostgreSQL |
-| テスト | Kotest, MockK, Testcontainers, Ktor testApplication |
+| テスト | Kotest, MockK, Testcontainers, Ktor testApplication, swagger-request-validator |
 | 静的解析 | ktlint, detekt |
 | ビルド | Gradle（Kotlin DSL + Version Catalog） |
 | 環境 | Docker Compose |
@@ -96,7 +96,7 @@ curl -X PUT http://localhost:8080/items/1 \
 curl -X DELETE http://localhost:8080/items/1
 ```
 
-エラーは共通の形式（`code`・`message`・`details`）で返します。入力エラーは `400`、存在しないアイテムは `404`、想定外のエラーは `500` です。
+エラーは共通の形式（`code`・`message`・`details`）で返します。入力エラーは `400`、存在しないアイテムは `404`、`Content-Type` が JSON でない場合は `415`、想定外のエラーは `500` です。
 
 ```bash
 curl -X POST http://localhost:8080/items \
@@ -112,13 +112,14 @@ cd backend
 
 ビルド・テスト・静的解析（ktlint、detekt）をまとめて実行します。DBを使うテストは Testcontainers でPostgreSQLを起動するため、Docker が起動している必要があります。
 
+`OpenApiConformanceTest` は、実際のAPIの応答（ステータス・ヘッダー・本文）が `openapi/openapi.yaml` の定義どおりであることを、全エンドポイントの正常系・エラー系で確認します。仕様を変えると、このテストが再実行されます。
+
 ## 開発の進め方
 - **トランクベース開発**：`main` を常にリリース可能な状態に保ち、短命ブランチ（1日以内）からPRでマージ
 - **squash merge**：1PR＝`main` の1コミット。PRタイトルは Conventional Commits 形式
 - **CI**：push（`main`）とPRごとに、バックエンドのビルド・テスト・静的解析を GitHub Actions で実行
 
 ## 今後の予定
-- [ ] 仕様（openapi.yaml）どおりのレスポンスであることを確認するテスト
 - [ ] フロントエンドのCI（lint・型チェック・テスト）
 - [ ] 画面（Nuxt + TypeScript、Pinia）：一覧・登録・編集・削除
 - [ ] フロントの型を openapi-typescript で自動生成
