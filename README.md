@@ -4,7 +4,7 @@
 
 ソフビ（ソフトビニールフィギュア）のコレクションを管理するWebアプリです。
 
-> 開発中です。現時点で実装済みなのは、API仕様、アイテムのCRUD API（入力チェック、共通エラーレスポンス）、バックエンドのCIです。残りは「今後の予定」を参照してください。
+> 開発中です。現時点で実装済みなのは、API仕様、アイテムのCRUD API（入力チェック、共通エラーレスポンス）、バックエンドのCI、画面の雛形（Nuxt、仕様からの型生成）です。残りは「今後の予定」を参照してください。
 
 ## 作った理由
 ソフビは作家・シリーズ・カラーの組み合わせが多く、手持ちや予約中のものを把握しづらいため、自分用の管理ツールとして作りました。
@@ -25,7 +25,7 @@ flowchart LR
 sofvi-shelf/
 ├── openapi/    # API仕様（openapi.yaml）
 ├── backend/    # Kotlin + Ktor（API）
-├── frontend/   # Nuxt + TypeScript（画面）※未着手（空のディレクトリ）
+├── frontend/   # Nuxt + TypeScript（画面）※雛形のみ
 ├── docker-compose.yml
 ├── .env.example
 └── .github/workflows/   # CI（GitHub Actions）
@@ -35,9 +35,10 @@ sofvi-shelf/
 | 領域 | 技術 |
 |---|---|
 | バックエンド | Kotlin, Ktor, Exposed, Koin, kotlinx.serialization, Flyway, HikariCP |
+| フロントエンド | Nuxt, TypeScript, Pinia, openapi-typescript |
 | DB | PostgreSQL |
-| テスト | Kotest, MockK, Testcontainers, Ktor testApplication, swagger-request-validator |
-| 静的解析 | ktlint, detekt |
+| テスト | Kotest, MockK, Testcontainers, Ktor testApplication, swagger-request-validator / Vitest, @nuxt/test-utils |
+| 静的解析 | ktlint, detekt / ESLint, Prettier |
 | ビルド | Gradle（Kotlin DSL + Version Catalog） |
 | 環境 | Docker Compose |
 
@@ -48,7 +49,7 @@ sofvi-shelf/
 - **Nuxt**：ルーティングやデータ取得の仕組みが揃っており、少ないコードで画面を作れるため。
 
 ## ローカルでの起動方法
-必要なもの：Docker / Docker Compose、JDK 25（バックエンドの実行・テスト用）
+必要なもの：Docker / Docker Compose、JDK 25（バックエンドの実行・テスト用）、Node.js 26（画面の実行・テスト用）
 
 ```bash
 cp .env.example .env
@@ -69,6 +70,16 @@ curl http://localhost:8080/health
 ```
 
 バックエンドの接続先は環境変数 `DB_URL` / `DB_USER` / `DB_PASSWORD` で変更できます。未設定の場合は `docker-compose.yml` の既定値に接続します。
+
+画面の開発サーバー（現在は雛形で、APIとはまだ接続していません）：
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+画面は `http://localhost:3000` で起動します。
 
 ## API
 API仕様は [`openapi/openapi.yaml`](openapi/openapi.yaml) が正です。コレクションアイテムのCRUD（一覧・取得・登録・更新・削除）を実装しています。
@@ -114,6 +125,24 @@ cd backend
 
 `OpenApiConformanceTest` は、実際のAPIの応答（ステータス・ヘッダー・本文）が `openapi/openapi.yaml` の定義どおりであることを、全エンドポイントの正常系・エラー系で確認します。仕様を変えると、このテストが再実行されます。
 
+画面側：
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+APIの型（`frontend/app/types/api.d.ts`）は `openapi/openapi.yaml` から生成します。仕様を変えたら再生成してコミットします。
+
+```bash
+cd frontend
+npm run generate:api
+```
+
 ## 開発の進め方
 - **トランクベース開発**：`main` を常にリリース可能な状態に保ち、短命ブランチ（1日以内）からPRでマージ
 - **squash merge**：1PR＝`main` の1コミット。PRタイトルは Conventional Commits 形式
@@ -122,7 +151,6 @@ cd backend
 ## 今後の予定
 - [ ] フロントエンドのCI（lint・型チェック・テスト）
 - [ ] 画面（Nuxt + TypeScript、Pinia）：一覧・登録・編集・削除
-- [ ] フロントの型を openapi-typescript で自動生成
 - [ ] `docker compose up` だけでAPI・画面・DBが起動する構成
 - [ ] LICENSE
 - [ ] TerraformによるAWS環境の構築
